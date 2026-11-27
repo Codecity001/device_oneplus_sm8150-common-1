@@ -113,6 +113,48 @@ on post-fs-data
 on boot
     chown system system /sys/kernel/qvr_external_sensor/fd
 
+    # Trip points the Pixel Thermal HAL sets on the user_space zones of thermal_info_config.json
+    chown system system /sys/devices/virtual/thermal/tz-by-name/camera-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/camera-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-0-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-0-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-1-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-1-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-2-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-2-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-3-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-0-3-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-0-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-0-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-1-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-1-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-2-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-2-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-3-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-3-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-4-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-4-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-5-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-5-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-6-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-6-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-7-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cpu-1-7-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cwlan-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/cwlan-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/ddr-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/ddr-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/gpuss-0-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/gpuss-0-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/gpuss-1-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/gpuss-1-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/mdm-core-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/mdm-core-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/npu-usr/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/npu-usr/trip_point_0_hyst
+    chown system system /sys/devices/virtual/thermal/tz-by-name/pa-therm1/trip_point_0_temp
+    chown system system /sys/devices/virtual/thermal/tz-by-name/pa-therm1/trip_point_0_hyst
+
     # Enable Pixel Thermal HAL
     setprop vendor.thermal.link_ready 1
 
