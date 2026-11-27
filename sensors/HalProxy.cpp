@@ -101,6 +101,8 @@ bool patchOplusPickupSensor(V2_1::SensorInfo& sensor) {
     sensor.type = V2_1::SensorType::PICK_UP_GESTURE;
     sensor.typeAsString = SENSOR_STRING_TYPE_PICK_UP_GESTURE;
     sensor.maxRange = 1;
+    sensor.flags = (sensor.flags & ~static_cast<uint32_t>(V1_0::SensorFlagBits::MASK_REPORTING_MODE)) |
+                   static_cast<uint32_t>(V1_0::SensorFlagBits::ONE_SHOT_MODE);
 
     return true;
 }
