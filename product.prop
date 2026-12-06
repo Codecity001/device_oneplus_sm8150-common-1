@@ -24,3 +24,6 @@ ro.surface_flinger.has_wide_color_display=true
 
 # eBPF
 ro.bpf.kver_override=5.10.239
+
+# Logging
+ro.logd.kernel=true
