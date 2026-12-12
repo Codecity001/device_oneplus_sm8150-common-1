@@ -115,6 +115,8 @@ def apktool_patch_dex(patch: str) -> blob_fixup:
     )
 
 
+QTI_OPEN = b'_ZN6vendor3qti9btoffload4V2_121audio_stream_open_qtiEv'
+
 blob_fixups: blob_fixups_user_type = {
     'odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service': blob_fixup()
         .add_needed('libshims_fingerprint.oplus.so'),
@@ -168,6 +170,9 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/wfdconfig.xml': blob_fixup()
         .regex_replace('<AudioStreamInSuspend>0</AudioStreamInSuspend>', '<AudioStreamInSuspend>1</AudioStreamInSuspend>')
         .regex_replace('<HID>0</HID>', '<HID>1</HID>'),
+    'vendor/lib/btaudio_offload_if.so': blob_fixup()
+        .binary_regex_replace(QTI_OPEN, b'oneplus_open_a2dp_session'.ljust(len(QTI_OPEN), b'\x00'))
+        .add_needed('liboneplus_a2dp_session.so'),
     'vendor/lib/hw/sound_trigger.primary.msmnile.so': blob_fixup()
         .binary_regex_replace(b'/vendor/lib/hw\x00', b'/odm/lib/hw\x00\x00\x00\x00'),
     'vendor/lib64/libdpps.so': blob_fixup()

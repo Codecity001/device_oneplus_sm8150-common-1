@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+
+cc_library_shared {
+    name: "liboneplus_a2dp_session",
+    vendor: true,
+    compile_multilib: "32",
+    srcs: ["A2dpSession.cpp"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    header_libs: ["libhardware_headers"],
+    shared_libs: [
+        "android.hardware.bluetooth.audio@2.0",
+        "libbluetooth_audio_session",
+        "libfmq",
+        "libhidlbase",
+        "libutils",
+        "//vendor/oneplus/sm8150-common:libbluetooth_audio_session_qti_2_1",
+    ],
+}
