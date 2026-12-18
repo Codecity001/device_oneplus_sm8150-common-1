@@ -6,6 +6,7 @@
 
 import tempfile
 from functools import partial
+from hashlib import sha256
 from os import path
 from pathlib import Path
 from zipfile import ZipFile
@@ -115,6 +116,45 @@ def apktool_patch_dex(patch: str) -> blob_fixup:
     )
 
 
+# ARM64 mod_table_close offsets and SHA-256 before and after the fix.
+FASTRPC_CLOSE = {
+    'libadsprpc.so': (
+        0x30a2c,
+        '1892e92b7b90d7935ab35512e0b78b5beb056fee643831320e6f88e730cff8ff',
+        '13fdeff58af77050e4e09a9a830455607fb6cce4649109ecb58ea40ecadab81b',
+    ),
+    'libsdsprpc.so': (
+        0x30a48,
+        '4beb64ce020633cca4f1b74cf48db4b414592043c5ac3921c16a9a9cbeee9dee',
+        '9977e078e11774995605efff7f1f52b4d6b00466471db268eea4b68e15743a96',
+    ),
+}
+
+
+def fix_fastrpc_close(ctx, file, file_path: str, *, tmp_dir=None):
+    offset, original, fixed = FASTRPC_CLOSE[path.basename(file.dst)]
+    target = Path(file_path)
+    data = bytearray(target.read_bytes())
+    digest = sha256(data).hexdigest()
+    if digest == fixed:
+        return
+    if digest != original:
+        raise ValueError(f'Unexpected FastRPC version for {file.dst}')
+
+    # The stock close reports 512 even after dropping a valid reference.
+    # Reuse the flags from subs (overflow already checked) to branch to
+    # removal on the last reference. Otherwise mark a shared close in x20,
+    # whose high half is zero on lookup failure (mov w20, w2).
+    data[offset:offset + 12] = bytes.fromhex('288b00b9 6d090054 14008092')
+    # After unlocking, branch to success for a shared close. Keep 512 for
+    # missing handles and leave the separate dlclose error path intact.
+    data[offset + 0x5C:offset + 0x68] = bytes.fromhex('5406f8b7 00408052 17000014')
+    data[offset + 0x124:offset + 0x128] = bytes.fromhex('e0031f2a')  # mov w0, wzr
+    if sha256(data).hexdigest() != fixed:
+        raise ValueError(f'Invalid FastRPC fixup for {file.dst}')
+    target.write_bytes(data)
+
+
 QTI_OPEN = b'_ZN6vendor3qti9btoffload4V2_121audio_stream_open_qtiEv'
 
 blob_fixups: blob_fixups_user_type = {
@@ -178,6 +218,8 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('liboneplus_a2dp_session.so'),
     'vendor/lib/hw/sound_trigger.primary.msmnile.so': blob_fixup()
         .binary_regex_replace(b'/vendor/lib/hw\x00', b'/odm/lib/hw\x00\x00\x00\x00'),
+    ('vendor/lib64/libadsprpc.so', 'vendor/lib64/libsdsprpc.so'): blob_fixup()
+        .call(fix_fastrpc_close, need_tmp_dir=False),
     'vendor/lib64/libdpps.so': blob_fixup()
         .replace_needed('libtinyxml2.so', 'libtinyxml2_1.so')
 }  # fmt: skip
