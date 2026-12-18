@@ -9,6 +9,7 @@ from functools import partial
 from hashlib import sha256
 from os import path
 from pathlib import Path
+from shutil import copy2
 from zipfile import ZipFile
 
 from extract_utils.fixups_blob import (
@@ -28,7 +29,7 @@ from extract_utils.tools import (
     build_tools_dir,
     java_path,
 )
-from extract_utils.utils import run_cmd
+from extract_utils.utils import file_path_sha1, run_cmd
 
 namespace_imports = [
     'device/oneplus/sm8150-common',
@@ -162,7 +163,7 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libshims_fingerprint.oplus.so'),
     'odm/etc/vintf/manifest/manifest_oplus_fingerprint.xml': blob_fixup()
         .patch_file('blob-patches/manifest_oplus_fingerprint.patch'),
-    ('odm/lib/liba2dpoffload.so', 'odm/lib/libaudioEngineerTest.so', 'vendor/lib/hw/sound_trigger.primary.msmnile.so', 'vendor/lib/libhdmipassthru.so', 'vendor/lib/libssrec.so'): blob_fixup()
+    ('odm/lib/liba2dpoffload.so', 'odm/lib/libaudioEngineerTest.so', 'vendor/lib/libhdmipassthru.so', 'vendor/lib/libssrec.so'): blob_fixup()
         .replace_needed('libaudioroute.so', 'libaudioroute-v34.so'),
     ('odm/lib64/mediadrm/libwvdrmengine.so', 'odm/lib64/libwvhidl.so'): blob_fixup()
         .add_needed('libcrypto_shim.so'),
@@ -216,15 +217,54 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib/btaudio_offload_if.so': blob_fixup()
         .binary_regex_replace(QTI_OPEN, b'oneplus_open_a2dp_session'.ljust(len(QTI_OPEN), b'\x00'))
         .add_needed('liboneplus_a2dp_session.so'),
-    'vendor/lib/hw/sound_trigger.primary.msmnile.so': blob_fixup()
-        .binary_regex_replace(b'/vendor/lib/hw\x00', b'/odm/lib/hw\x00\x00\x00\x00'),
     ('vendor/lib64/libadsprpc.so', 'vendor/lib64/libsdsprpc.so'): blob_fixup()
         .call(fix_fastrpc_close, need_tmp_dir=False),
     'vendor/lib64/libdpps.so': blob_fixup()
         .replace_needed('libtinyxml2.so', 'libtinyxml2_1.so')
 }  # fmt: skip
 
-module = ExtractUtilsModule(
+
+# The service and HAL are built together outside the ROM tree.
+ST_PREBUILTS = (
+    'vendor/bin/hw/android.hardware.audio.service.msmnile',
+    'vendor/lib/hw/sound_trigger.primary.msmnile.so',
+)
+
+
+class Sm8150CommonModule(ExtractUtilsModule):
+    def parse(self, regenerate, section):
+        super().parse(regenerate, section)
+        pins = {
+            f.dst: f.hash for group in self.proprietary_files
+            for f in group.file_list.all_files if f.dst in ST_PREBUILTS
+        }
+        self.st_prebuilts = []
+        for dst in ST_PREBUILTS:
+            if not pins.get(dst):
+                raise SystemExit(f'Pin {dst} in proprietary-files.txt')
+            src = Path(self.vendor_path, 'proprietary', dst)
+            if not src.is_file() or file_path_sha1(src) != pins[dst]:
+                raise SystemExit(f'Restore the pinned prebuilt at {src}')
+            self.st_prebuilts.append(src)
+
+    def cleanup(self, skip_firmware=False):
+        with tempfile.TemporaryDirectory() as backup:
+            for src in self.st_prebuilts:
+                copy2(src, backup)
+            try:
+                super().cleanup(skip_firmware)
+            finally:
+                for src in self.st_prebuilts:
+                    src.parent.mkdir(parents=True, exist_ok=True)
+                    copy2(Path(backup, src.name), src)
+
+    def process_file(self, file, *args, **kwargs):
+        if file.dst in ST_PREBUILTS:
+            return True
+        return super().process_file(file, *args, **kwargs)
+
+
+module = Sm8150CommonModule(
     'sm8150-common',
     'oneplus',
     blob_fixups=blob_fixups,
