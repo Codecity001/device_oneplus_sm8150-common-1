@@ -156,6 +156,7 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/init/vendor.qti.cdsprpc-service.rc': blob_fixup()
         .patch_file('blob-patches/vendor.qti.cdsprpc-service.rc.patch'),
     'vendor/etc/init/vendor.sensors.sscrpcd.rc': blob_fixup()
+        .regex_replace(r'(?m)^    class early_hal$', '    class hal')
         .patch_file('blob-patches/vendor.sensors.sscrpcd.rc.patch'),
     'vendor/etc/init/vppservice.rc': blob_fixup()
         .patch_file('blob-patches/vppservice.rc.patch'),
