@@ -1096,8 +1096,8 @@ odm/bin/hw/vendor.oplus.hardware.oplusSensor@1.0-service
 odm/bin/oplus_sensor_fb
 odm/etc/init/vendor.oplus.hardware.oplusSensor@1.0-service.rc
 odm/etc/vintf/manifest/manifest_oplusSensor.xml
-odm/lib64/liboplus_service.so
-odm/lib64/oplus.sensors.ssc.so
+odm/lib64/liboplus_service.so|5978955662ba2b67177b5931462281e6fea96e0e
+odm/lib64/oplus.sensors.ssc.so|564bceeacd8d964f191353ae13d3a7ad35b1c75b
 odm/lib64/vendor.oplus.hardware.oplusSensor@1.0.so
 vendor/bin/hw/vendor.qti.hardware.sensorscalibrate@1.0-service
 vendor/bin/sensors.qti
@@ -1110,15 +1110,15 @@ vendor/etc/permissions/vendor-qti-hardware-sensorscalibrate.xml
 vendor/etc/sensors/sns_reg_config
 vendor/lib64/hw/vendor.qti.hardware.sensorscalibrate@1.0-impl.so
 vendor/lib64/libsensorcal.so
-vendor/lib64/libsensorslog.so
-vendor/lib64/libsns_device_mode_stub.so
-vendor/lib64/libsns_fastRPC_util.so
-vendor/lib64/libsns_low_lat_stream_stub.so
-vendor/lib64/libsnsapi.so
-vendor/lib64/libsnsdiaglog.so
-vendor/lib64/libssc.so
+vendor/lib64/libsensorslog.so|2022a15d05f50f14f3bcba3f4ab996e611d90dd2
+vendor/lib64/libsns_device_mode_stub.so|30e74f80325583a5599d53ad52920c5cecffedf8
+vendor/lib64/libsns_fastRPC_util.so|87628afb7070a9f6d0ccd4a7dca1e9ae68ac1b90
+vendor/lib64/libsns_low_lat_stream_stub.so|101b20dbeaf6515b1b53502d02c10d868bb51b8b
+vendor/lib64/libsnsapi.so|def6a13d1111d5a717aa775868c74bc2bea9d38f
+vendor/lib64/libsnsdiaglog.so|4bb0df67aa95bf54cbcc9820e1eeed6691389743
+vendor/lib64/libssc.so|4227be4a5f6745335341087132adad472bd03a3f
 vendor/lib64/libssc_default_listener.so
-vendor/lib64/sensors.ssc.so
+vendor/lib64/sensors.ssc.so|e7a73f9c984f3541bf0f1677e66c3de2da71f5ac
 vendor/lib64/vendor.qti.hardware.sensorscalibrate@1.0.so
 
 # Snapdragon Computer Vision Engine
